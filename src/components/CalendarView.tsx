@@ -94,7 +94,7 @@ export function CalendarView({
         <div className="app-elevated flex items-center gap-1 p-1 rounded-xl">
           <button
             onClick={() => shiftMonth(-1)}
-            className="p-2 rounded-lg hover:bg-slate-500/15 cursor-pointer"
+            className="p-2 rounded-lg hover:bg-stone-500/15 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -103,7 +103,7 @@ export function CalendarView({
           </span>
           <button
             onClick={() => shiftMonth(1)}
-            className="p-2 rounded-lg hover:bg-slate-500/15 cursor-pointer"
+            className="p-2 rounded-lg hover:bg-stone-500/15 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -140,11 +140,11 @@ export function CalendarView({
               const dayNum = Number(day.slice(-2));
 
               const bgTone = !stat
-                ? "bg-slate-500/5"
+                ? "bg-stone-500/5"
                 : ratio === 100
                 ? "bg-emerald-500/18"
                 : ratio >= 50
-                ? "bg-indigo-500/16"
+                ? "bg-amber-500/16"
                 : stat.overdueTasks > 0
                 ? "bg-rose-500/14"
                 : "bg-amber-500/14";
@@ -155,10 +155,10 @@ export function CalendarView({
                   onClick={() => setInspectDay(day)}
                   className={`h-24 rounded-xl p-2.5 flex flex-col justify-between text-left border transition cursor-pointer ${bgTone} ${
                     isSelected
-                      ? "border-indigo-500 ring-2 ring-indigo-500/30"
+                      ? "border-amber-500 ring-2 ring-amber-500/35"
                       : isToday
                       ? "border-emerald-400/60"
-                      : "border-transparent hover:border-slate-500/30"
+                      : "border-transparent hover:border-stone-500/30"
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
@@ -172,7 +172,7 @@ export function CalendarView({
                       {dayNum}
                     </span>
                     {stat && stat.totalTasks > 0 && (
-                      <span className="text-[10px] font-bold tabular-nums text-emerald-400">
+                      <span className="text-[10px] font-bold tabular-nums text-emerald-500">
                         {stat.completedTasks}/{stat.totalTasks}
                       </span>
                     )}
@@ -190,7 +190,7 @@ export function CalendarView({
                               ? "bg-emerald-400"
                               : stat.overdueTasks > 0
                               ? "bg-rose-400"
-                              : "bg-indigo-400"
+                              : "bg-amber-400"
                           }`}
                           style={{ width: `${ratio}%` }}
                         />
@@ -220,7 +220,7 @@ export function CalendarView({
             </div>
             <button
               onClick={() => onJumpToDay(inspectDay)}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold btn-brand cursor-pointer"
             >
               Open
               <ArrowRight className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export function CalendarView({
                 </p>
                 <button
                   onClick={() => onJumpToDay(inspectDay)}
-                  className="mt-3 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 cursor-pointer"
+                  className="mt-3 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-[var(--accent-ink)] hover:bg-amber-500/25 cursor-pointer"
                 >
                   Schedule a Task for This Day
                 </button>
@@ -260,7 +260,7 @@ export function CalendarView({
                       <span>{t.category}</span>
                       <span className="flex items-center gap-1 tabular-nums">
                         {t.status === "completed" ? (
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                          <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                         ) : (
                           <Clock className="w-3 h-3" />
                         )}

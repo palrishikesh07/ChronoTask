@@ -1,11 +1,11 @@
 use crate::audio::AlarmController;
 use crate::db::{now_utc_str, today_local_str, Database};
 use crate::models::{
-    AppSettings, Category, CreateTaskInput, CreateTodoInput, DailyReport, DailyStat, DailyTodo,
-    DbInfo, ExportResult, NotificationEntry, PeriodReport, Task, TimerAlertPayload,
-    UpdateTaskInput, UpdateTodoInput,
+    AppSettings, Category, CopyTodosInput, CopyTodosResult, CreateTaskInput, CreateTodoInput,
+    DailyReport, DailyStat, DailyTodo, DbInfo, ExportResult, ImportResult, NotificationEntry,
+    PeriodReport, Task, TimerAlertPayload, TodoDayCount, UpdateTaskInput, UpdateTodoInput,
 };
-use chrono::Local;
+use chrono::{DateTime, Local};
 use std::fs;
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_notification::NotificationExt;
@@ -308,6 +308,30 @@ fn csv_escape(s: &str) -> String {
     }
 }
 
+fn local_filename_stamp() -> String {
+    Local::now().format("%Y-%m-%d_%H-%M-%S").to_string()
+}
+
+fn to_local_readable(rfc3339: &str) -> String {
+    DateTime::parse_from_rfc3339(rfc3339)
+        .map(|dt| dt.with_timezone(&Local).format("%Y-%m-%d %H:%M:%S %:z").to_string())
+        .unwrap_or_else(|_| rfc3339.to_string())
+}
+
+fn to_local_opt(opt: &Option<String>) -> Option<String> {
+    opt.as_deref().map(|s| {
+        DateTime::parse_from_rfc3339(s)
+            .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+            .unwrap_or_else(|_| s.to_string())
+    })
+}
+
+fn to_local_rfc3339(s: &str) -> String {
+    DateTime::parse_from_rfc3339(s)
+        .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+        .unwrap_or_else(|_| s.to_string())
+}
+
 #[tauri::command]
 pub fn export_report(
     state: State<'_, AppState>,
@@ -326,19 +350,30 @@ pub fn export_report(
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
         .collect();
-    let stamp = Local::now().format("%Y%m%d_%H%M%S");
+    let now_local = Local::now();
+    let stamp = local_filename_stamp();
+    let exported_local_readable = now_local.format("%Y-%m-%d %H:%M:%S %:z").to_string();
 
     let (ext, content) = if format == "json" {
-        let tasks = state
+        let mut tasks = state
             .db
             .list_tasks_range(&start_day, &end_day)
             .map_err(String::from)?;
+        for t in &mut tasks {
+            t.started_at = to_local_opt(&t.started_at);
+            t.target_end_at = to_local_opt(&t.target_end_at);
+            t.completed_at = to_local_opt(&t.completed_at);
+            t.created_at = to_local_rfc3339(&t.created_at);
+            t.updated_at = to_local_rfc3339(&t.updated_at);
+        }
         let json = serde_json::to_string_pretty(&serde_json::json!({
             "app": "ChronoTask",
             "period": label,
             "startDay": start_day,
             "endDay": end_day,
-            "exportedAt": now_utc_str(),
+            "exportedAt": now_local.to_rfc3339(),
+            "exportedAtLocal": exported_local_readable,
+            "timezoneOffset": now_local.format("%:z").to_string(),
             "tasks": tasks,
         }))
         .map_err(|e| e.to_string())?;
@@ -349,12 +384,17 @@ pub fn export_report(
             .list_tasks_range(&start_day, &end_day)
             .map_err(String::from)?;
         let mut out = String::from(
-            "Day,Title,Category,Priority,Status,PlannedMinutes,ElapsedMinutes,WarnBeforeMin,CompletedAt\n",
+            "Day,Title,Category,Priority,Status,PlannedMinutes,ElapsedMinutes,WarnBeforeMin,CompletedAtLocal,ExportedAtLocal\n",
         );
         for t in tasks {
             let elapsed_min = (t.elapsed_seconds as f64) / 60.0;
+            let completed_local = t
+                .completed_at
+                .as_deref()
+                .map(to_local_readable)
+                .unwrap_or_default();
             out.push_str(&format!(
-                "{},{},{},{},{},{},{:.1},{},{}\n",
+                "{},{},{},{},{},{},{:.1},{},{},{}\n",
                 csv_escape(&t.task_day),
                 csv_escape(&t.title),
                 csv_escape(&t.category),
@@ -363,7 +403,8 @@ pub fn export_report(
                 t.duration_minutes,
                 elapsed_min,
                 t.warn_before_minutes,
-                csv_escape(t.completed_at.as_deref().unwrap_or("")),
+                csv_escape(&completed_local),
+                csv_escape(&exported_local_readable),
             ));
         }
         ("csv", out)
@@ -390,7 +431,7 @@ pub fn export_full_backup(state: State<'_, AppState>) -> Result<ExportResult, St
     fs::create_dir_all(&base_dir).map_err(|e| e.to_string())?;
 
     let content = state.db.export_all_json().map_err(String::from)?;
-    let stamp = Local::now().format("%Y%m%d_%H%M%S");
+    let stamp = local_filename_stamp();
     let path = base_dir.join(format!("ChronoTask_Backup_{}.json", stamp));
     let bytes = content.len();
     fs::write(&path, content).map_err(|e| e.to_string())?;
@@ -461,4 +502,88 @@ pub fn start_timer_from_todo(
     let _ = app.emit("tasks:changed", ());
     let _ = app.emit("todos:changed", ());
     Ok(task)
+}
+
+#[tauri::command]
+pub fn list_todo_month_counts(
+    state: State<'_, AppState>,
+    year: i32,
+    month: u32,
+) -> Result<Vec<TodoDayCount>, String> {
+    state
+        .db
+        .list_todo_month_counts(year, month)
+        .map_err(Into::into)
+}
+
+#[tauri::command]
+pub fn copy_todos_from_day(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    input: CopyTodosInput,
+) -> Result<CopyTodosResult, String> {
+    let result = state.db.copy_todos_from_day(input).map_err(String::from)?;
+    let _ = app.emit("todos:changed", ());
+    Ok(result)
+}
+
+#[tauri::command]
+pub fn set_all_todos_completed(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    day: String,
+    completed: bool,
+) -> Result<Vec<DailyTodo>, String> {
+    let rows = state
+        .db
+        .set_all_todos_completed(&day, completed)
+        .map_err(String::from)?;
+    let _ = app.emit("todos:changed", ());
+    Ok(rows)
+}
+
+#[tauri::command]
+pub fn clear_completed_todos(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    day: String,
+) -> Result<i64, String> {
+    let deleted = state
+        .db
+        .clear_completed_todos(&day)
+        .map_err(String::from)?;
+    let _ = app.emit("todos:changed", ());
+    Ok(deleted)
+}
+
+#[tauri::command]
+pub fn export_sqlite_backup(state: State<'_, AppState>) -> Result<ExportResult, String> {
+    let base_dir = dirs::download_dir()
+        .or_else(dirs::document_dir)
+        .or_else(dirs::home_dir)
+        .ok_or_else(|| "Could not determine Downloads directory".to_string())?;
+    fs::create_dir_all(&base_dir).map_err(|e| e.to_string())?;
+
+    let stamp = local_filename_stamp();
+    let path = base_dir.join(format!("ChronoTask_Backup_{}.db", stamp));
+    let bytes = state.db.export_sqlite_backup(&path).map_err(String::from)?;
+
+    Ok(ExportResult {
+        file_path: path.to_string_lossy().to_string(),
+        format: "db".to_string(),
+        bytes,
+    })
+}
+
+#[tauri::command]
+pub fn import_sqlite_backup(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    data: Vec<u8>,
+) -> Result<ImportResult, String> {
+    state.alarm.stop();
+    let res = state.db.import_sqlite_backup(&data).map_err(String::from)?;
+    let _ = app.emit("tasks:changed", ());
+    let _ = app.emit("todos:changed", ());
+    Ok(res)
 }

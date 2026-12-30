@@ -16,6 +16,7 @@ fn show_main_window(app: &tauri::AppHandle) {
         let _ = win.show();
         let _ = win.unminimize();
         let _ = win.set_focus();
+        println!("[ChronoTask] Window restored from system tray.");
     }
 }
 
@@ -96,6 +97,7 @@ pub fn run() {
                         }
                     }
                     "quit" => {
+                        println!("[ChronoTask] Quit requested from system tray — exiting.");
                         app.exit(0);
                     }
                     _ => {}
@@ -111,16 +113,22 @@ pub fn run() {
                     }
                 });
 
-            if let Some(icon) = app.default_window_icon() {
-                tray_builder = tray_builder.icon(icon.clone());
+            // Embed yellow-gold brand icons directly so Cargo tracks icon changes on all platforms
+            let tray_icon =
+                tauri::image::Image::from_bytes(include_bytes!("../icons/128x128.png")).ok();
+            let window_icon =
+                tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png")).ok();
+
+            if let Some(icon) = tray_icon.or_else(|| app.default_window_icon().cloned()) {
+                tray_builder = tray_builder.icon(icon);
             }
             let _ = tray_builder.build(app);
 
             // Handle minimize-to-tray on close & ensure window icon is set on all platforms
             let app_handle = app.handle().clone();
             if let Some(win) = app.get_webview_window("main") {
-                if let Some(icon) = app.default_window_icon() {
-                    let _ = win.set_icon(icon.clone());
+                if let Some(icon) = window_icon.or_else(|| app.default_window_icon().cloned()) {
+                    let _ = win.set_icon(icon);
                 }
                 win.on_window_event(move |event| {
                     if let WindowEvent::CloseRequested { api, .. } = event {
@@ -134,6 +142,15 @@ pub fn run() {
                             if let Some(w) = app_handle.get_webview_window("main") {
                                 let _ = w.hide();
                             }
+                            println!(
+                                "[ChronoTask] Window hidden to system tray (timers keep running). Use tray menu 'Quit ChronoTask' to exit, or disable 'Minimize to System Tray on Close' in Settings."
+                            );
+                        } else {
+                            println!("[ChronoTask] Window closed — exiting application.");
+                            if let Some(state) = app_handle.try_state::<AppState>() {
+                                state.alarm.stop();
+                            }
+                            app_handle.exit(0);
                         }
                     }
                 });
@@ -181,6 +198,12 @@ pub fn run() {
             commands::toggle_todo,
             commands::delete_todo,
             commands::start_timer_from_todo,
+            commands::list_todo_month_counts,
+            commands::copy_todos_from_day,
+            commands::set_all_todos_completed,
+            commands::clear_completed_todos,
+            commands::export_sqlite_backup,
+            commands::import_sqlite_backup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ChronoTask");

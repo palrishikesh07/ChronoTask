@@ -134,26 +134,26 @@ export function priorityMeta(priority: string) {
     case "urgent":
       return {
         label: "Urgent",
-        cls: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+        cls: "bg-rose-500/15 text-rose-500 border-rose-500/35",
         dot: "bg-rose-500",
       };
     case "high":
       return {
         label: "High",
-        cls: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+        cls: "bg-amber-500/18 text-amber-600 border-amber-500/40",
         dot: "bg-amber-500",
       };
     case "low":
       return {
         label: "Low",
-        cls: "bg-slate-500/15 text-slate-400 border-slate-500/30",
-        dot: "bg-slate-400",
+        cls: "bg-stone-500/15 text-stone-500 border-stone-500/30",
+        dot: "bg-stone-400",
       };
     default:
       return {
         label: "Medium",
-        cls: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30",
-        dot: "bg-indigo-400",
+        cls: "bg-yellow-500/16 text-amber-600 border-yellow-500/35",
+        dot: "bg-amber-500",
       };
   }
 }
@@ -163,27 +163,27 @@ export function statusMeta(status: string) {
     case "running":
       return {
         label: "Running",
-        cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+        cls: "bg-emerald-500/15 text-emerald-500 border-emerald-500/35",
       };
     case "paused":
       return {
         label: "Paused",
-        cls: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+        cls: "bg-amber-500/18 text-amber-600 border-amber-500/40",
       };
     case "completed":
       return {
         label: "Completed",
-        cls: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+        cls: "bg-emerald-500/12 text-emerald-600 border-emerald-500/30",
       };
     case "overdue":
       return {
         label: "Time Up",
-        cls: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+        cls: "bg-rose-500/15 text-rose-500 border-rose-500/35",
       };
     default:
       return {
         label: "Pending",
-        cls: "bg-slate-500/15 text-slate-400 border-slate-500/30",
+        cls: "bg-stone-500/15 text-stone-500 border-stone-500/30",
       };
   }
 }

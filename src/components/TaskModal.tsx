@@ -39,10 +39,10 @@ const PRESETS = [
 ];
 
 const PRIORITIES: { id: TaskPriority; label: string; color: string }[] = [
-  { id: "low", label: "Low", color: "text-slate-400 border-slate-500/30" },
-  { id: "medium", label: "Medium", color: "text-indigo-400 border-indigo-500/40" },
-  { id: "high", label: "High", color: "text-amber-400 border-amber-500/40" },
-  { id: "urgent", label: "Urgent", color: "text-rose-400 border-rose-500/40" },
+  { id: "low", label: "Low", color: "text-stone-500 border-stone-500/30" },
+  { id: "medium", label: "Medium", color: "text-[var(--accent-ink)] border-amber-500/45" },
+  { id: "high", label: "High", color: "text-[var(--accent-ink)] border-amber-500/40" },
+  { id: "urgent", label: "Urgent", color: "text-rose-500 border-rose-500/40" },
 ];
 
 export function TaskModal({
@@ -170,7 +170,7 @@ export function TaskModal({
           style={{ borderColor: "var(--border-subtle)" }}
         >
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-[var(--accent-ink)] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
             <div>
@@ -184,7 +184,7 @@ export function TaskModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-500/15 transition cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-stone-500/15 transition cursor-pointer"
             style={{ color: "var(--text-secondary)" }}
           >
             <X className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function TaskModal({
           className="p-6 space-y-5 overflow-y-auto flex-1"
         >
           {error && (
-            <div className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-500/30 text-rose-400">
+            <div className="px-3.5 py-2.5 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-500/30 text-rose-500">
               {error}
             </div>
           )}
@@ -235,7 +235,7 @@ export function TaskModal({
           {/* Timing from Hours & Minutes */}
           <div className="app-elevated rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-ink)]">
                 Timer Duration (Hours &amp; Minutes)
               </span>
               <span className="text-xs font-semibold tabular-nums" style={{ color: "var(--text-secondary)" }}>
@@ -252,7 +252,7 @@ export function TaskModal({
                   <button
                     type="button"
                     onClick={() => setHours((h) => Math.max(0, h - 1))}
-                    className="w-9 h-10 rounded-lg bg-slate-500/15 hover:bg-slate-500/25 font-bold cursor-pointer"
+                    className="w-9 h-10 rounded-lg bg-stone-500/15 hover:bg-stone-500/25 font-bold cursor-pointer"
                   >
                     −
                   </button>
@@ -269,7 +269,7 @@ export function TaskModal({
                   <button
                     type="button"
                     onClick={() => setHours((h) => Math.min(72, h + 1))}
-                    className="w-9 h-10 rounded-lg bg-slate-500/15 hover:bg-slate-500/25 font-bold cursor-pointer"
+                    className="w-9 h-10 rounded-lg bg-stone-500/15 hover:bg-stone-500/25 font-bold cursor-pointer"
                   >
                     +
                   </button>
@@ -284,7 +284,7 @@ export function TaskModal({
                   <button
                     type="button"
                     onClick={() => setMinutes((m) => Math.max(0, m - 5))}
-                    className="w-9 h-10 rounded-lg bg-slate-500/15 hover:bg-slate-500/25 font-bold cursor-pointer"
+                    className="w-9 h-10 rounded-lg bg-stone-500/15 hover:bg-stone-500/25 font-bold cursor-pointer"
                   >
                     −
                   </button>
@@ -301,7 +301,7 @@ export function TaskModal({
                   <button
                     type="button"
                     onClick={() => setMinutes((m) => Math.min(59, m + 5))}
-                    className="w-9 h-10 rounded-lg bg-slate-500/15 hover:bg-slate-500/25 font-bold cursor-pointer"
+                    className="w-9 h-10 rounded-lg bg-stone-500/15 hover:bg-stone-500/25 font-bold cursor-pointer"
                   >
                     +
                   </button>
@@ -323,8 +323,8 @@ export function TaskModal({
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       active
-                        ? "bg-indigo-600 text-white"
-                        : "bg-slate-500/12 hover:bg-slate-500/22"
+                        ? "bg-amber-400 text-[#18130c] font-bold"
+                        : "bg-stone-500/12 hover:bg-stone-500/22"
                     }`}
                   >
                     {p.label}
@@ -343,11 +343,11 @@ export function TaskModal({
                 }}
               >
                 <span className="flex items-center gap-1.5">
-                  <Bell className="w-3.5 h-3.5 text-amber-400" />
+                  <Bell className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
                   {warnPreview ? (
                     <>
                       {warnBefore}m warning at{" "}
-                      <strong className="text-amber-400 tabular-nums">
+                      <strong className="text-[var(--accent-ink)] tabular-nums">
                         {fmtTime(warnPreview)}
                       </strong>
                     </>
@@ -358,9 +358,9 @@ export function TaskModal({
                   )}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                  <Clock className="w-3.5 h-3.5 text-emerald-500" />
                   Completes at{" "}
-                  <strong className="text-emerald-400 tabular-nums">
+                  <strong className="text-emerald-500 tabular-nums">
                     {fmtTime(finishPreview)}
                   </strong>
                 </span>
@@ -431,8 +431,8 @@ export function TaskModal({
                     onClick={() => setCategory(cat.name)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                       active
-                        ? "border-indigo-500 bg-indigo-500/15 text-indigo-300"
-                        : "border-transparent bg-slate-500/12 hover:bg-slate-500/20"
+                        ? "border-amber-500 bg-amber-500/15 text-[var(--accent-ink)]"
+                        : "border-transparent bg-stone-500/12 hover:bg-stone-500/20"
                     }`}
                   >
                     <span
@@ -449,16 +449,16 @@ export function TaskModal({
           {/* Toggles */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {!editingTask && (
-              <label className="app-elevated flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:border-indigo-500/40 transition">
+              <label className="app-elevated flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:border-amber-500/45 transition">
                 <input
                   type="checkbox"
                   checked={autoStart}
                   onChange={(e) => setAutoStart(e.target.checked)}
-                  className="w-4 h-4 accent-indigo-600"
+                  className="w-4 h-4 accent-amber-500"
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold flex items-center gap-1.5">
-                    <Play className="w-3.5 h-3.5 text-emerald-400" />
+                    <Play className="w-3.5 h-3.5 text-emerald-500" />
                     Start timer on create
                   </p>
                   <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>
@@ -468,16 +468,16 @@ export function TaskModal({
               </label>
             )}
 
-            <label className="app-elevated flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:border-indigo-500/40 transition">
+            <label className="app-elevated flex items-center gap-3 p-3 rounded-xl cursor-pointer hover:border-amber-500/45 transition">
               <input
                 type="checkbox"
                 checked={soundEnabled}
                 onChange={(e) => setSoundEnabled(e.target.checked)}
-                className="w-4 h-4 accent-indigo-600"
+                className="w-4 h-4 accent-amber-500"
               />
               <div className="min-w-0">
                 <p className="text-xs font-semibold flex items-center gap-1.5">
-                  <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                  <Volume2 className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
                   Ring alarm sound
                 </p>
                 <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>
@@ -495,14 +495,14 @@ export function TaskModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-500/12 hover:bg-slate-500/20 transition cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-500/12 hover:bg-stone-500/20 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition shadow-md shadow-indigo-600/25 cursor-pointer"
+              className="px-5 py-2 rounded-xl text-xs font-bold btn-brand disabled:opacity-60 transition shadow-md shadow-amber-500/25 cursor-pointer"
             >
               {saving
                 ? "Saving..."

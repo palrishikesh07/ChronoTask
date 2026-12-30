@@ -7,6 +7,8 @@ import {
 import type {
   AppSettings,
   Category,
+  CopyTodosInput,
+  CopyTodosResult,
   CreateTaskInput,
   CreateTodoInput,
   DailyReport,
@@ -14,11 +16,13 @@ import type {
   DailyTodo,
   DbInfo,
   ExportResult,
+  ImportResult,
   NotificationEntry,
   PeriodReport,
   Task,
   TimerAlertPayload,
   TimerTickItem,
+  TodoDayCount,
   UpdateTaskInput,
   UpdateTodoInput,
 } from "../types";
@@ -92,6 +96,9 @@ export const api = {
       label,
     }),
   exportFullBackup: () => invoke<ExportResult>("export_full_backup"),
+  exportSqliteBackup: () => invoke<ExportResult>("export_sqlite_backup"),
+  importSqliteBackup: (data: number[]) =>
+    invoke<ImportResult>("import_sqlite_backup", { data }),
 
   // Daily Whole-Day To-Dos
   listTodosByDay: (day: string) =>
@@ -104,6 +111,14 @@ export const api = {
   deleteTodo: (id: number) => invoke<void>("delete_todo", { id }),
   startTimerFromTodo: (todoId: number) =>
     invoke<Task>("start_timer_from_todo", { todoId }),
+  listTodoMonthCounts: (year: number, month: number) =>
+    invoke<TodoDayCount[]>("list_todo_month_counts", { year, month }),
+  copyTodosFromDay: (input: CopyTodosInput) =>
+    invoke<CopyTodosResult>("copy_todos_from_day", { input }),
+  setAllTodosCompleted: (day: string, completed: boolean) =>
+    invoke<DailyTodo[]>("set_all_todos_completed", { day, completed }),
+  clearCompletedTodos: (day: string) =>
+    invoke<number>("clear_completed_todos", { day }),
 
   // OS notification permissions
   checkNotificationPermission: async (): Promise<boolean> => {

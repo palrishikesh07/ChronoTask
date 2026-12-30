@@ -245,3 +245,28 @@ export interface UpdateTodoInput {
   priority?: TaskPriority;
   isCompleted?: boolean;
 }
+
+export interface TodoDayCount {
+  todoDay: string;
+  total: number;
+  completed: number;
+}
+
+export interface CopyTodosInput {
+  sourceDay: string;
+  targetDay: string;
+  todoIds?: number[] | null;
+  overwriteOverlapping: boolean;
+}
+
+export interface CopyTodosResult {
+  copiedCount: number;
+  overwrittenCount: number;
+  todos: DailyTodo[];
+}
+
+export interface ImportResult {
+  tasksCount: number;
+  todosCount: number;
+  safetyBackupPath: string;
+}

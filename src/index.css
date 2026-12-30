@@ -4,40 +4,54 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 
+/* Warm Charcoal & Sun-Gold Dark Theme (Default) */
 :root {
   color-scheme: dark;
-  --bg-app: #090d16;
-  --bg-sidebar: #0d1321;
-  --bg-surface: #111827;
-  --bg-elevated: #172033;
-  --bg-hover: #1e293b;
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-strong: rgba(148, 163, 184, 0.22);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent: #6366f1;
-  --accent-hover: #4f46e5;
-  --accent-soft: rgba(99, 102, 241, 0.15);
-  --shadow-card: 0 4px 24px -8px rgba(0, 0, 0, 0.45);
+  --bg-app: #100f0d;
+  --bg-sidebar: #161411;
+  --bg-surface: #1c1915;
+  --bg-elevated: #24201b;
+  --bg-hover: #2d2820;
+  --border-subtle: rgba(245, 232, 200, 0.1);
+  --border-strong: rgba(245, 232, 200, 0.2);
+  --text-primary: #f7f3ea;
+  --text-secondary: #bbb3a4;
+  --text-muted: #8a8275;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-text: #18130c;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-ink: #fbbf24;
+  --chart-grid: rgba(245, 232, 200, 0.1);
+  --chart-tick: #a89f90;
+  --chart-tooltip-bg: #1c1915;
+  --chart-tooltip-text: #f7f3ea;
+  --shadow-card: 0 4px 20px -10px rgba(0, 0, 0, 0.55);
 }
 
+/* Crisp Warm Paper & Amber-Gold Light Theme */
 :root.light {
   color-scheme: light;
-  --bg-app: #f4f6fb;
-  --bg-sidebar: #ffffff;
+  --bg-app: #f6f4ee;
+  --bg-sidebar: #fdfcf9;
   --bg-surface: #ffffff;
-  --bg-elevated: #f8fafc;
-  --bg-hover: #eef2ff;
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.1);
-  --shadow-card: 0 6px 24px -10px rgba(15, 23, 42, 0.12);
+  --bg-elevated: #f2ede3;
+  --bg-hover: #eae2d1;
+  --border-subtle: rgba(28, 25, 21, 0.09);
+  --border-strong: rgba(28, 25, 21, 0.18);
+  --text-primary: #1c1915;
+  --text-secondary: #574f42;
+  --text-muted: #7c7364;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-text: #18130c;
+  --accent-soft: rgba(217, 119, 6, 0.14);
+  --accent-ink: #b45309;
+  --chart-grid: rgba(28, 25, 21, 0.09);
+  --chart-tick: #6b6254;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-text: #1c1915;
+  --shadow-card: 0 4px 18px -10px rgba(28, 25, 21, 0.14);
 }
 
 * {
@@ -83,6 +97,43 @@ body,
   color: var(--text-muted);
 }
 
+/* Primary Warm Yellow/Amber Brand Button (high-contrast espresso ink in both themes) */
+.btn-brand {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+  color: #18130c;
+  font-weight: 800;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  box-shadow: 0 4px 14px -4px rgba(245, 158, 11, 0.45);
+  transition: filter 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.btn-brand:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 18px -4px rgba(245, 158, 11, 0.55);
+}
+
+.btn-brand:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-brand:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nav-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.brand-chip {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -98,23 +149,23 @@ body,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(168, 159, 144, 0.28);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(168, 159, 144, 0.48);
 }
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5);
   }
   70% {
-    box-shadow: 0 0 0 14px rgba(244, 63, 94, 0);
+    box-shadow: 0 0 0 14px rgba(225, 29, 72, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
   }
 }
 
@@ -137,12 +188,19 @@ body,
   animation: fade-in-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Native date input color scheme sync */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.65);
+/* Native date & time input icons sync cleanly with theme */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.75) sepia(0.35);
   cursor: pointer;
 }
 
-:root.light input[type="date"]::-webkit-calendar-picker-indicator {
+:root.light input[type="date"]::-webkit-calendar-picker-indicator,
+:root.light input[type="time"]::-webkit-calendar-picker-indicator {
   filter: none;
+}
+
+select option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }

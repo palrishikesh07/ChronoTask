@@ -277,3 +277,36 @@ pub struct UpdateTodoInput {
     pub priority: Option<String>,
     pub is_completed: Option<bool>,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TodoDayCount {
+    pub todo_day: String,
+    pub total: i64,
+    pub completed: i64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopyTodosInput {
+    pub source_day: String,
+    pub target_day: String,
+    pub todo_ids: Option<Vec<i64>>,
+    pub overwrite_overlapping: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopyTodosResult {
+    pub copied_count: i64,
+    pub overwritten_count: i64,
+    pub todos: Vec<DailyTodo>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportResult {
+    pub tasks_count: i64,
+    pub todos_count: i64,
+    pub safety_backup_path: String,
+}

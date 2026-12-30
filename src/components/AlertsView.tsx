@@ -54,7 +54,7 @@ export function AlertsView({
           {unreadCount > 0 && (
             <button
               onClick={onMarkAllRead}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-[var(--accent-ink)] hover:bg-amber-500/25 transition cursor-pointer"
             >
               <CheckCheck className="w-4 h-4" />
               Mark All Read
@@ -63,7 +63,7 @@ export function AlertsView({
           {notifications.length > 0 && (
             <button
               onClick={onClearAll}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/12 text-rose-400 hover:bg-rose-500/22 transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/12 text-rose-500 hover:bg-rose-500/22 transition cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Clear Log
@@ -87,8 +87,8 @@ export function AlertsView({
               onClick={() => setFilter(f.id as typeof filter)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                 active
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-500/12 hover:bg-slate-500/20"
+                  ? "bg-amber-400 text-[#18130c] font-bold"
+                  : "bg-stone-500/12 hover:bg-stone-500/20"
               }`}
             >
               {f.label}
@@ -100,7 +100,7 @@ export function AlertsView({
       {/* List */}
       {filtered.length === 0 ? (
         <div className="app-surface rounded-3xl p-12 text-center space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-indigo-500/12 text-indigo-400 flex items-center justify-center">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/12 text-[var(--accent-ink)] flex items-center justify-center">
             <Bell className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold">All Caught Up</h3>
@@ -128,8 +128,8 @@ export function AlertsView({
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                     isDoneAlert
-                      ? "bg-rose-500/15 text-rose-400"
-                      : "bg-amber-500/15 text-amber-400"
+                      ? "bg-rose-500/15 text-rose-500"
+                      : "bg-amber-500/15 text-[var(--accent-ink)]"
                   }`}
                 >
                   {isDoneAlert ? (
@@ -152,8 +152,8 @@ export function AlertsView({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         isDoneAlert
-                          ? "bg-rose-500/15 text-rose-400"
-                          : "bg-amber-500/15 text-amber-400"
+                          ? "bg-rose-500/15 text-rose-500"
+                          : "bg-amber-500/15 text-[var(--accent-ink)]"
                       }`}
                     >
                       {isDoneAlert ? "Completed Alarm" : "10m Warning"}
@@ -165,7 +165,7 @@ export function AlertsView({
                   <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
                     {n.notifDay} · {formatTimeAgo(n.createdAt)}
                     {n.actionTaken && (
-                      <span className="ml-2 text-emerald-400 font-semibold capitalize">
+                      <span className="ml-2 text-emerald-500 font-semibold capitalize">
                         · {n.actionTaken}
                       </span>
                     )}

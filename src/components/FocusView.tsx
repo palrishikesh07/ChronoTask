@@ -71,7 +71,7 @@ export function FocusView({
           </p>
           <button
             onClick={onOpenCreate}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold btn-brand cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Create Timed Task
@@ -98,14 +98,14 @@ export function FocusView({
     activeTask.remainingSeconds <= activeTask.warnBeforeMinutes * 60;
 
   const strokeColor = isDone
-    ? "#38bdf8"
+    ? "#10b981"
     : isOverdue
     ? "#f43f5e"
     : isWarn
     ? "#f59e0b"
     : isRunning
     ? "#10b981"
-    : "#6366f1";
+    : "#f59e0b";
 
   return (
     <div className="h-full overflow-y-auto flex flex-col items-center justify-center px-6 py-8">
@@ -143,7 +143,7 @@ export function FocusView({
               cy="155"
               r={radius}
               fill="none"
-              stroke="rgba(148, 163, 184, 0.14)"
+              stroke="var(--chart-grid)"
               strokeWidth="16"
             />
             <circle
@@ -200,7 +200,7 @@ export function FocusView({
             style={{ color: "var(--text-muted)" }}
           >
             <span className="flex items-center gap-1.5">
-              <Bell className="w-3.5 h-3.5 text-amber-400" />
+              <Bell className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
               {activeTask.warnBeforeMinutes > 0
                 ? `${activeTask.warnBeforeMinutes}m pre-alert ${
                     activeTask.warnSent ? "(triggered)" : "armed"
@@ -209,9 +209,9 @@ export function FocusView({
             </span>
             <span className="flex items-center gap-1.5">
               {activeTask.soundEnabled ? (
-                <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                <Volume2 className="w-3.5 h-3.5 text-emerald-500" />
               ) : (
-                <VolumeX className="w-3.5 h-3.5 text-slate-500" />
+                <VolumeX className="w-3.5 h-3.5 text-stone-500" />
               )}
               {activeTask.soundEnabled
                 ? "Alarm rings even if OS notifications are off"
@@ -234,7 +234,7 @@ export function FocusView({
             ) : (
               <button
                 onClick={() => onStart(activeTask.id)}
-                className="flex items-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] transition shadow-lg shadow-indigo-600/30 cursor-pointer"
+                className="flex items-center gap-2 px-7 py-3.5 rounded-2xl text-sm font-bold btn-brand active:scale-[0.98] transition shadow-lg shadow-amber-500/30 cursor-pointer"
               >
                 <Play className="w-5 h-5" />
                 {activeTask.status === "paused" ? "Resume Timer" : "Start Timer"}
@@ -255,25 +255,25 @@ export function FocusView({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onExtend(activeTask.id, 5)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-stone-500/15 hover:bg-stone-500/25 transition cursor-pointer"
           >
             +5 min
           </button>
           <button
             onClick={() => onExtend(activeTask.id, 10)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-stone-500/15 hover:bg-stone-500/25 transition cursor-pointer"
           >
             +10 min
           </button>
           <button
             onClick={() => onExtend(activeTask.id, 15)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-stone-500/15 hover:bg-stone-500/25 transition cursor-pointer"
           >
             +15 min
           </button>
           <button
             onClick={() => onReset(activeTask.id)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-stone-500/15 hover:bg-stone-500/25 transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset

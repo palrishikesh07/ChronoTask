@@ -1,7 +1,7 @@
 use crate::models::{
-    AppSettings, Category, CategoryBreakdown, CreateTaskInput, CreateTodoInput, DailyReport,
-    DailyStat, DailyTodo, DbInfo, NotificationEntry, PeriodReport, Task, UpdateTaskInput,
-    UpdateTodoInput,
+    AppSettings, Category, CategoryBreakdown, CopyTodosInput, CopyTodosResult, CreateTaskInput,
+    CreateTodoInput, DailyReport, DailyStat, DailyTodo, DbInfo, ImportResult, NotificationEntry,
+    PeriodReport, Task, TodoDayCount, UpdateTaskInput, UpdateTodoInput,
 };
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Utc};
 use rusqlite::{params, Connection, OptionalExtension, Row};
@@ -1577,9 +1577,32 @@ impl Database {
     pub fn export_all_json(&self) -> Result<String, DbError> {
         let conn = self.conn.lock().map_err(|_| DbError::Lock)?;
         let mut stmt = conn.prepare(&format!("{TASK_SELECT} ORDER BY task_day DESC, id DESC"))?;
-        let tasks = stmt
+        let mut tasks = stmt
             .query_map([], map_task_row)?
             .collect::<Result<Vec<_>, _>>()?;
+        for t in &mut tasks {
+            t.started_at = t.started_at.as_deref().map(|s| {
+                DateTime::parse_from_rfc3339(s)
+                    .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                    .unwrap_or_else(|_| s.to_string())
+            });
+            t.target_end_at = t.target_end_at.as_deref().map(|s| {
+                DateTime::parse_from_rfc3339(s)
+                    .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                    .unwrap_or_else(|_| s.to_string())
+            });
+            t.completed_at = t.completed_at.as_deref().map(|s| {
+                DateTime::parse_from_rfc3339(s)
+                    .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                    .unwrap_or_else(|_| s.to_string())
+            });
+            t.created_at = DateTime::parse_from_rfc3339(&t.created_at)
+                .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                .unwrap_or_else(|_| t.created_at.clone());
+            t.updated_at = DateTime::parse_from_rfc3339(&t.updated_at)
+                .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                .unwrap_or_else(|_| t.updated_at.clone());
+        }
         let mut dstmt = conn.prepare(
             "SELECT stat_day, total_tasks, completed_tasks, overdue_tasks, planned_minutes, actual_seconds, on_time_completed
              FROM daily_stats ORDER BY stat_day DESC",
@@ -1601,13 +1624,29 @@ impl Database {
         let mut tstmt = conn.prepare(&format!(
             "{TODO_SELECT} ORDER BY todo_day DESC, start_time ASC, id ASC"
         ))?;
-        let daily_todos = tstmt
+        let mut daily_todos = tstmt
             .query_map([], map_todo_row)?
             .collect::<Result<Vec<_>, _>>()?;
+        for td in &mut daily_todos {
+            td.completed_at = td.completed_at.as_deref().map(|s| {
+                DateTime::parse_from_rfc3339(s)
+                    .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                    .unwrap_or_else(|_| s.to_string())
+            });
+            td.created_at = DateTime::parse_from_rfc3339(&td.created_at)
+                .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                .unwrap_or_else(|_| td.created_at.clone());
+            td.updated_at = DateTime::parse_from_rfc3339(&td.updated_at)
+                .map(|dt| dt.with_timezone(&Local).to_rfc3339())
+                .unwrap_or_else(|_| td.updated_at.clone());
+        }
 
+        let now_local = Local::now();
         let payload = serde_json::json!({
             "app": "ChronoTask",
-            "exportedAt": now_utc_str(),
+            "exportedAt": now_local.to_rfc3339(),
+            "exportedAtLocal": now_local.format("%Y-%m-%d %H:%M:%S %:z").to_string(),
+            "timezoneOffset": now_local.format("%:z").to_string(),
             "tasksCount": tasks.len(),
             "dailyTodosCount": daily_todos.len(),
             "dailyStats": daily_stats,
@@ -1847,6 +1886,312 @@ impl Database {
         )?;
         Ok(task)
     }
+
+    pub fn list_todo_month_counts(&self, year: i32, month: u32) -> Result<Vec<TodoDayCount>, DbError> {
+        let start = NaiveDate::from_ymd_opt(year, month, 1)
+            .ok_or_else(|| DbError::Validation("Invalid month".into()))?;
+        let next_month = if month == 12 {
+            NaiveDate::from_ymd_opt(year + 1, 1, 1)
+        } else {
+            NaiveDate::from_ymd_opt(year, month + 1, 1)
+        }
+        .ok_or_else(|| DbError::Validation("Invalid month".into()))?;
+        let end = next_month - Duration::days(1);
+
+        let conn = self.conn.lock().map_err(|_| DbError::Lock)?;
+        let mut stmt = conn.prepare(
+            "
+            SELECT todo_day,
+                   COUNT(*),
+                   COALESCE(SUM(CASE WHEN is_completed != 0 THEN 1 ELSE 0 END), 0)
+            FROM daily_todos
+            WHERE todo_day BETWEEN ?1 AND ?2
+            GROUP BY todo_day
+            ORDER BY todo_day ASC
+            ",
+        )?;
+        let rows = stmt
+            .query_map(
+                params![
+                    start.format("%Y-%m-%d").to_string(),
+                    end.format("%Y-%m-%d").to_string()
+                ],
+                |r| {
+                    Ok(TodoDayCount {
+                        todo_day: r.get(0)?,
+                        total: r.get(1)?,
+                        completed: r.get(2)?,
+                    })
+                },
+            )?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
+    pub fn copy_todos_from_day(&self, input: CopyTodosInput) -> Result<CopyTodosResult, DbError> {
+        NaiveDate::parse_from_str(&input.source_day, "%Y-%m-%d")
+            .map_err(|_| DbError::Validation("Invalid source day format".into()))?;
+        NaiveDate::parse_from_str(&input.target_day, "%Y-%m-%d")
+            .map_err(|_| DbError::Validation("Invalid target day format".into()))?;
+        if input.source_day == input.target_day {
+            return Err(DbError::Validation(
+                "Source day and target day must be different".into(),
+            ));
+        }
+
+        let conn = self.conn.lock().map_err(|_| DbError::Lock)?;
+        let tx = conn.unchecked_transaction()?;
+
+        let mut stmt = tx.prepare(&format!(
+            "{TODO_SELECT} WHERE todo_day = ?1 ORDER BY start_time ASC, end_time ASC, id ASC"
+        ))?;
+        let all_source: Vec<DailyTodo> = stmt
+            .query_map(params![input.source_day], map_todo_row)?
+            .collect::<Result<Vec<_>, _>>()?;
+        drop(stmt);
+
+        let selected: Vec<DailyTodo> = if let Some(ref ids) = input.todo_ids {
+            all_source
+                .into_iter()
+                .filter(|t| ids.contains(&t.id))
+                .collect()
+        } else {
+            all_source
+        };
+
+        if selected.is_empty() {
+            return Err(DbError::Validation(
+                "Select at least one to-do to copy".into(),
+            ));
+        }
+
+        let mut overwritten_count: i64 = 0;
+        if input.overwrite_overlapping {
+            let mut t_stmt = tx.prepare(&format!(
+                "{TODO_SELECT} WHERE todo_day = ?1 ORDER BY start_time ASC, id ASC"
+            ))?;
+            let existing_target: Vec<DailyTodo> = t_stmt
+                .query_map(params![input.target_day], map_todo_row)?
+                .collect::<Result<Vec<_>, _>>()?;
+            drop(t_stmt);
+
+            let src_ranges: Vec<(i64, i64)> = selected
+                .iter()
+                .filter_map(|s| {
+                    let (st, _) = parse_hhmm(&s.start_time).ok()?;
+                    let (en, _) = parse_hhmm(&s.end_time).ok()?;
+                    Some((st, en))
+                })
+                .collect();
+
+            for target in existing_target {
+                if let (Ok((ts, _)), Ok((te, _))) =
+                    (parse_hhmm(&target.start_time), parse_hhmm(&target.end_time))
+                {
+                    let overlaps = src_ranges.iter().any(|(ss, se)| *ss < te && *se > ts);
+                    if overlaps {
+                        tx.execute("DELETE FROM daily_todos WHERE id = ?1", params![target.id])?;
+                        overwritten_count += 1;
+                    }
+                }
+            }
+        }
+
+        let now = now_utc_str();
+        let mut copied_count: i64 = 0;
+        for src in &selected {
+            tx.execute(
+                "
+                INSERT INTO daily_todos (
+                    title, notes, todo_day, start_time, end_time,
+                    duration_minutes, category, priority, is_completed,
+                    completed_at, linked_task_id, created_at, updated_at
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 0, NULL, NULL, ?9, ?9)
+                ",
+                params![
+                    src.title,
+                    src.notes,
+                    input.target_day,
+                    src.start_time,
+                    src.end_time,
+                    src.duration_minutes,
+                    src.category,
+                    src.priority,
+                    now
+                ],
+            )?;
+            copied_count += 1;
+        }
+
+        let mut out_stmt = tx.prepare(&format!(
+            "{TODO_SELECT} WHERE todo_day = ?1 ORDER BY start_time ASC, end_time ASC, id ASC"
+        ))?;
+        let todos: Vec<DailyTodo> = out_stmt
+            .query_map(params![input.target_day], map_todo_row)?
+            .collect::<Result<Vec<_>, _>>()?;
+        drop(out_stmt);
+
+        tx.commit()?;
+        Ok(CopyTodosResult {
+            copied_count,
+            overwritten_count,
+            todos,
+        })
+    }
+
+    pub fn set_all_todos_completed(&self, day: &str, completed: bool) -> Result<Vec<DailyTodo>, DbError> {
+        let conn = self.conn.lock().map_err(|_| DbError::Lock)?;
+        let now = now_utc_str();
+        let completed_at: Option<String> = if completed { Some(now.clone()) } else { None };
+        conn.execute(
+            "UPDATE daily_todos SET is_completed = ?1, completed_at = ?2, updated_at = ?3 WHERE todo_day = ?4",
+            params![if completed { 1 } else { 0 }, completed_at, now, day],
+        )?;
+        let mut stmt = conn.prepare(&format!(
+            "{TODO_SELECT} WHERE todo_day = ?1 ORDER BY start_time ASC, end_time ASC, id ASC"
+        ))?;
+        let rows = stmt
+            .query_map(params![day], map_todo_row)?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
+    pub fn clear_completed_todos(&self, day: &str) -> Result<i64, DbError> {
+        let conn = self.conn.lock().map_err(|_| DbError::Lock)?;
+        let deleted = conn.execute(
+            "DELETE FROM daily_todos WHERE todo_day = ?1 AND is_completed != 0",
+            params![day],
+        )?;
+        Ok(deleted as i64)
+    }
+
+    pub fn export_sqlite_backup(&self, dest: &PathBuf) -> Result<usize, DbError> {
+        if dest.exists() {
+            let _ = fs::remove_file(dest);
+        }
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let escaped = dest.to_string_lossy().replace('\'', "''");
+        let conn = self.conn.lock().map_err(|_| DbError::Lock)?;
+        conn.execute_batch(&format!("VACUUM INTO '{escaped}';"))?;
+        let bytes = fs::metadata(dest).map(|m| m.len() as usize).unwrap_or(0);
+        Ok(bytes)
+    }
+
+    pub fn import_sqlite_backup(&self, data: &[u8]) -> Result<ImportResult, DbError> {
+        if data.len() < 100 || &data[..16] != b"SQLite format 3\0" {
+            return Err(DbError::Validation(
+                "Selected file is not a valid SQLite (.db) database.".into(),
+            ));
+        }
+
+        let parent = self
+            .path
+            .parent()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."));
+        fs::create_dir_all(&parent)?;
+        let temp_path = parent.join("chronotask.import.tmp");
+        let safety_path = parent.join("chronotask.pre-restore.db");
+
+        fs::write(&temp_path, data)?;
+
+        // Validate integrity and schema before touching the live DB
+        let validation_res: Result<(i64, i64), DbError> = (|| {
+            let check_conn = Connection::open_with_flags(
+                &temp_path,
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )?;
+            let integrity: String =
+                check_conn.query_row("PRAGMA quick_check;", [], |r| r.get(0))?;
+            if integrity.to_lowercase() != "ok" {
+                return Err(DbError::Validation(format!(
+                    "Backup failed integrity check: {integrity}"
+                )));
+            }
+            let has_tasks: i64 = check_conn.query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='tasks'",
+                [],
+                |r| r.get(0),
+            )?;
+            if has_tasks == 0 {
+                return Err(DbError::Validation(
+                    "This SQLite file does not contain ChronoTask data (missing 'tasks' table)."
+                        .into(),
+                ));
+            }
+            let tasks_count: i64 =
+                check_conn.query_row("SELECT COUNT(*) FROM tasks", [], |r| r.get(0))?;
+            let has_todos: i64 = check_conn.query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='daily_todos'",
+                [],
+                |r| r.get(0),
+            )?;
+            let todos_count: i64 = if has_todos > 0 {
+                check_conn.query_row("SELECT COUNT(*) FROM daily_todos", [], |r| r.get(0))?
+            } else {
+                0
+            };
+            Ok((tasks_count, todos_count))
+        })();
+
+        let (tasks_count, todos_count) = match validation_res {
+            Ok(counts) => counts,
+            Err(e) => {
+                let _ = fs::remove_file(&temp_path);
+                return Err(e);
+            }
+        };
+
+        // Swap connection cleanly inside the mutex (works on Windows/macOS/Linux without file locks)
+        {
+            let mut conn = self.conn.lock().map_err(|_| DbError::Lock)?;
+
+            // Save a safety copy of the current live DB first
+            if safety_path.exists() {
+                let _ = fs::remove_file(&safety_path);
+            }
+            let escaped_safety = safety_path.to_string_lossy().replace('\'', "''");
+            let _ = conn.execute_batch(&format!("VACUUM INTO '{escaped_safety}';"));
+
+            // Replace active handle with an in-memory connection so the OS releases the DB file handle
+            let placeholder = Connection::open_in_memory()?;
+            let old = std::mem::replace(&mut *conn, placeholder);
+            drop(old);
+
+            // Clean old WAL / SHM sidecar files before replacing DB file
+            let wal_path = PathBuf::from(format!("{}-wal", self.path.to_string_lossy()));
+            let shm_path = PathBuf::from(format!("{}-shm", self.path.to_string_lossy()));
+            let _ = fs::remove_file(&wal_path);
+            let _ = fs::remove_file(&shm_path);
+
+            fs::copy(&temp_path, &self.path)?;
+            let _ = fs::remove_file(&temp_path);
+
+            // Reopen the restored database with WAL & standard pragmas
+            let fresh = Connection::open(&self.path)?;
+            fresh.execute_batch(
+                "
+                PRAGMA journal_mode = WAL;
+                PRAGMA synchronous = NORMAL;
+                PRAGMA foreign_keys = ON;
+                PRAGMA busy_timeout = 5000;
+                PRAGMA temp_store = MEMORY;
+                ",
+            )?;
+            *conn = fresh;
+        }
+
+        // Run schema initialization so older backups seamlessly gain any newer tables (e.g. daily_todos)
+        self.init_schema()?;
+
+        Ok(ImportResult {
+            tasks_count,
+            todos_count,
+            safety_backup_path: safety_path.to_string_lossy().to_string(),
+        })
+    }
 }
 
 #[cfg(test)]
@@ -1987,5 +2332,162 @@ mod tests {
         assert_eq!(linked_task.status, "running");
 
         let _ = fs::remove_file(&db.path);
+    }
+
+    #[test]
+    fn copy_todos_overwrites_only_overlapping() {
+        let db = temp_db("copy_todos");
+        let yesterday = (Local::now().date_naive() - Duration::days(1))
+            .format("%Y-%m-%d")
+            .to_string();
+        let today = today_local_str();
+
+        // Source day (yesterday): 09:00-10:00, 10:00-11:30, 15:00-16:00
+        let y1 = db
+            .create_todo(CreateTodoInput {
+                title: "Standup".into(),
+                notes: None,
+                todo_day: Some(yesterday.clone()),
+                start_time: "09:00".into(),
+                end_time: "10:00".into(),
+                category: Some("Meeting".into()),
+                priority: Some("high".into()),
+            })
+            .expect("y1");
+        db.toggle_todo(y1.id).expect("mark y1 completed");
+
+        db.create_todo(CreateTodoInput {
+            title: "Deep Work".into(),
+            notes: Some("API refactor".into()),
+            todo_day: Some(yesterday.clone()),
+            start_time: "10:00".into(),
+            end_time: "11:30".into(),
+            category: Some("Deep Focus".into()),
+            priority: Some("high".into()),
+        })
+        .expect("y2");
+
+        db.create_todo(CreateTodoInput {
+            title: "Wrap Up".into(),
+            notes: None,
+            todo_day: Some(yesterday.clone()),
+            start_time: "15:00".into(),
+            end_time: "16:00".into(),
+            category: Some("Work".into()),
+            priority: Some("low".into()),
+        })
+        .expect("y3");
+
+        // Target day (today): 09:30-10:30 (overlaps y1 and y2!), 12:00-13:00 (does NOT overlap!)
+        db.create_todo(CreateTodoInput {
+            title: "Old Morning Slot".into(),
+            notes: None,
+            todo_day: Some(today.clone()),
+            start_time: "09:30".into(),
+            end_time: "10:30".into(),
+            category: Some("Work".into()),
+            priority: Some("medium".into()),
+        })
+        .expect("today overlap");
+
+        db.create_todo(CreateTodoInput {
+            title: "Lunch Break".into(),
+            notes: None,
+            todo_day: Some(today.clone()),
+            start_time: "12:00".into(),
+            end_time: "13:00".into(),
+            category: Some("Personal".into()),
+            priority: Some("low".into()),
+        })
+        .expect("today safe");
+
+        // Copy all from yesterday with overwrite_overlapping = true
+        let res = db
+            .copy_todos_from_day(CopyTodosInput {
+                source_day: yesterday.clone(),
+                target_day: today.clone(),
+                todo_ids: None,
+                overwrite_overlapping: true,
+            })
+            .expect("copy todos");
+
+        assert_eq!(res.copied_count, 3);
+        assert_eq!(res.overwritten_count, 1);
+        assert_eq!(res.todos.len(), 4);
+        assert!(!res.todos.iter().any(|t| t.title == "Old Morning Slot"));
+        assert!(res.todos.iter().any(|t| t.title == "Lunch Break"));
+        // Copied items must start fresh (uncompleted)
+        assert!(res.todos.iter().all(|t| !t.is_completed));
+
+        // Verify month counts include both days
+        let today_dt = Local::now().date_naive();
+        let counts = db
+            .list_todo_month_counts(today_dt.year(), today_dt.month())
+            .expect("counts");
+        assert!(counts.iter().any(|c| c.todo_day == today && c.total == 4));
+
+        // Mark all done and clear completed
+        let all_done = db.set_all_todos_completed(&today, true).expect("mark all");
+        assert!(all_done.iter().all(|t| t.is_completed));
+        let cleared = db.clear_completed_todos(&today).expect("clear completed");
+        assert_eq!(cleared, 4);
+        assert!(db.list_todos_by_day(&today).expect("empty").is_empty());
+
+        let _ = fs::remove_file(&db.path);
+    }
+
+    #[test]
+    fn export_and_import_sqlite_backup_roundtrip() {
+        let db = temp_db("backup_src");
+        let day = today_local_str();
+
+        db.create_task(CreateTaskInput {
+            title: "Portable Task".into(),
+            description: None,
+            category: Some("Work".into()),
+            priority: Some("high".into()),
+            task_day: Some(day.clone()),
+            hours: 1,
+            minutes: 15,
+            scheduled_start: None,
+            warn_before_minutes: Some(10),
+            auto_start: Some(false),
+            sound_enabled: Some(true),
+        })
+        .expect("create task");
+        db.create_todo(CreateTodoInput {
+            title: "Portable Todo".into(),
+            notes: Some("Keep after restore".into()),
+            todo_day: Some(day.clone()),
+            start_time: "10:00".into(),
+            end_time: "11:00".into(),
+            category: Some("Work".into()),
+            priority: Some("medium".into()),
+        })
+        .expect("create todo");
+
+        let backup_path = db.path.with_extension("export.db");
+        let bytes_written = db.export_sqlite_backup(&backup_path).expect("export db");
+        assert!(bytes_written > 1000);
+        let raw_bytes = fs::read(&backup_path).expect("read backup");
+
+        // Restore into a completely fresh DB simulating another device
+        let db2 = temp_db("backup_dst");
+        let res = db2.import_sqlite_backup(&raw_bytes).expect("import db");
+        assert_eq!(res.tasks_count, 1);
+        assert_eq!(res.todos_count, 1);
+
+        let restored_tasks = db2.list_tasks_by_day(&day).expect("restored tasks");
+        assert_eq!(restored_tasks[0].title, "Portable Task");
+        let restored_todos = db2.list_todos_by_day(&day).expect("restored todos");
+        assert_eq!(restored_todos[0].title, "Portable Todo");
+
+        // Invalid bytes must be rejected cleanly
+        assert!(db2.import_sqlite_backup(b"not a sqlite file").is_err());
+
+        let _ = fs::remove_file(&backup_path);
+        let _ = fs::remove_file(&res.safety_backup_path);
+        let _ = fs::remove_file(&db.path);
+        let _ = fs::remove_file(&db2.path);
     }
 }

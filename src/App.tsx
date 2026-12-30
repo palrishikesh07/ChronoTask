@@ -15,6 +15,7 @@ import { api } from "./services/api";
 import type {
   AppSettings,
   Category,
+  CopyTodosResult,
   CreateTaskInput,
   CreateTodoInput,
   DailyTodo,
@@ -418,6 +419,39 @@ export function App() {
     showToast(`Started timer for "${task.title}".`);
   };
 
+  const handleTodosCopied = (
+    result: CopyTodosResult,
+    sourceDay: string,
+    targetDay: string
+  ) => {
+    setSelectedDay(targetDay);
+    setTodos(result.todos);
+    setRefreshToken((n) => n + 1);
+    const replaceNote =
+      result.overwrittenCount > 0
+        ? ` (${result.overwrittenCount} overlapping replaced)`
+        : "";
+    showToast(
+      `Successfully copied ${result.copiedCount} to-do${
+        result.copiedCount === 1 ? "" : "s"
+      } from ${sourceDay} to Today${replaceNote}.`
+    );
+  };
+
+  const handleMarkAllTodos = async (completed: boolean) => {
+    const updated = await api.setAllTodosCompleted(selectedDay, completed);
+    setTodos(updated);
+    showToast(
+      completed ? "All to-dos marked completed!" : "All to-dos reopened."
+    );
+  };
+
+  const handleClearCompletedTodos = async () => {
+    const deleted = await api.clearCompletedTodos(selectedDay);
+    setTodos((prev) => prev.filter((t) => !t.isCompleted));
+    showToast(`Removed ${deleted} completed to-do${deleted === 1 ? "" : "s"}.`);
+  };
+
   // Compute primary running timer for sidebar dock strictly from real runningTasks
   const primaryRunning = runningTasks.find((r) => r.status === "running") || null;
   const primaryTimer: TimerTickItem | null = primaryRunning
@@ -476,6 +510,9 @@ export function App() {
             onToggleTodo={handleToggleTodo}
             onDeleteTodo={handleDeleteTodo}
             onStartTimerFromTodo={handleStartTimerFromTodo}
+            onTodosCopied={handleTodosCopied}
+            onMarkAllCompleted={handleMarkAllTodos}
+            onClearCompleted={handleClearCompletedTodos}
           />
         )}
 
@@ -580,8 +617,8 @@ export function App() {
 
         {/* Toast Notification */}
         {toast && (
-          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] animate-in flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 border border-emerald-500/40 text-white text-xs font-semibold shadow-2xl max-w-md">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] animate-in flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#1c1915] border border-amber-500/45 text-[#f7f3ea] text-xs font-semibold shadow-2xl max-w-md">
+            <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="truncate">{toast}</span>
             <button
               onClick={() => setToast(null)}

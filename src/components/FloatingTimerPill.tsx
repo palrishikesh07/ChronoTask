@@ -37,8 +37,8 @@ export function FloatingTimerPill({
       <div
         className={`rounded-2xl border backdrop-blur-md shadow-2xl transition-all duration-200 overflow-hidden ${
           warnActive
-            ? "border-amber-500/50 bg-[#1c1710]/95"
-            : "border-emerald-500/45 bg-[#0e1920]/95"
+            ? "border-amber-500/60 bg-[#1e180f]/95"
+            : "border-emerald-500/45 bg-[#151713]/95"
         }`}
       >
         {/* Compact visible row (always shows live countdown + dot) */}

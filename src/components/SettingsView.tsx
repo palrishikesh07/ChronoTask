@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bell,
   Database,
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Upload,
   Volume2,
 } from "lucide-react";
 import { api } from "../services/api";
@@ -40,14 +41,14 @@ const RINGTONES: { id: RingtoneId; label: string; desc: string }[] = [
 ];
 
 const SWATCHES = [
-  "#6366f1",
-  "#8b5cf6",
-  "#ec4899",
-  "#f43f5e",
   "#f59e0b",
+  "#eab308",
+  "#f97316",
+  "#e11d48",
   "#10b981",
-  "#0ea5e9",
   "#14b8a6",
+  "#84cc16",
+  "#78716c",
 ];
 
 export function SettingsView({
@@ -63,6 +64,11 @@ export function SettingsView({
   const [newCatName, setNewCatName] = useState("");
   const [newCatColor, setNewCatColor] = useState(SWATCHES[0]);
   const [busy, setBusy] = useState(false);
+  const [backupStatus, setBackupStatus] = useState<{
+    kind: "ok" | "err";
+    text: string;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setDraft(settings);
@@ -126,11 +132,68 @@ export function SettingsView({
 
   const handleBackup = async () => {
     setBusy(true);
+    setBackupStatus(null);
     try {
       const res = await api.exportFullBackup();
+      setBackupStatus({ kind: "ok", text: `JSON backup saved to ${res.filePath}` });
       onNotify(`Full JSON backup saved to ${res.filePath}`);
     } catch (err) {
+      setBackupStatus({ kind: "err", text: `JSON backup failed: ${String(err)}` });
       onNotify(`Backup failed: ${String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExportSqlite = async () => {
+    setBusy(true);
+    setBackupStatus(null);
+    try {
+      const res = await api.exportSqliteBackup();
+      setBackupStatus({
+        kind: "ok",
+        text: `SQLite backup exported (${formatBytes(res.bytes)}) to: ${res.filePath}`,
+      });
+      onNotify(`SQLite backup saved to ${res.filePath}`);
+    } catch (err) {
+      setBackupStatus({
+        kind: "err",
+        text: `SQLite export failed: ${String(err)}`,
+      });
+      onNotify(`Export failed: ${String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleImportSqlite = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setBackupStatus(null);
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = Array.from(new Uint8Array(buf));
+      const res = await api.importSqliteBackup(bytes);
+      const info = await api.getDbInfo();
+      setDbInfo(info);
+      await onCategoriesChange();
+      setBackupStatus({
+        kind: "ok",
+        text: `Restored ${res.tasksCount} task(s) and ${res.todosCount} daily to-do(s) from "${file.name}". Previous DB saved to ${res.safetyBackupPath}.`,
+      });
+      onNotify(
+        `Restored ${res.tasksCount} tasks & ${res.todosCount} to-dos successfully!`
+      );
+    } catch (err) {
+      setBackupStatus({
+        kind: "err",
+        text: `Import failed: ${String(err)}`,
+      });
+      onNotify(`Import failed: ${String(err)}`);
     } finally {
       setBusy(false);
     }
@@ -149,7 +212,7 @@ export function SettingsView({
       <section className="app-surface rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-[var(--accent-ink)] flex items-center justify-center">
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
@@ -166,13 +229,13 @@ export function SettingsView({
           <div className="flex items-center gap-2">
             <button
               onClick={() => api.sendTestAlert("warning_10m")}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 transition cursor-pointer"
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-[var(--accent-ink)] hover:bg-amber-500/25 transition cursor-pointer"
             >
               Test 10m Alert
             </button>
             <button
               onClick={() => api.sendTestAlert("completed")}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 transition cursor-pointer"
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 transition cursor-pointer"
             >
               Test Done Alarm
             </button>
@@ -198,7 +261,7 @@ export function SettingsView({
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span>Alarm Volume</span>
-            <span className="tabular-nums text-indigo-400">
+            <span className="tabular-nums text-[var(--accent-ink)]">
               {Math.round(draft.alarmVolume * 100)}%
             </span>
           </div>
@@ -213,7 +276,7 @@ export function SettingsView({
             }
             onMouseUp={() => patch({ alarmVolume: draft.alarmVolume })}
             onTouchEnd={() => patch({ alarmVolume: draft.alarmVolume })}
-            className="w-full accent-indigo-600 cursor-pointer"
+            className="w-full accent-amber-500 cursor-pointer"
           />
         </div>
 
@@ -227,8 +290,8 @@ export function SettingsView({
                 onClick={() => patch({ alarmRingtone: r.id })}
                 className={`app-elevated rounded-xl p-3 border transition cursor-pointer flex flex-col justify-between gap-2 ${
                   active
-                    ? "border-indigo-500 bg-indigo-500/12"
-                    : "hover:border-slate-500/35"
+                    ? "border-amber-500 bg-amber-500/12"
+                    : "hover:border-stone-500/35"
                 }`}
               >
                 <div>
@@ -243,7 +306,7 @@ export function SettingsView({
                     e.stopPropagation();
                     handlePreviewTone(r.id);
                   }}
-                  className="inline-flex items-center justify-center gap-1 py-1 rounded-lg text-[10px] font-bold bg-slate-500/15 hover:bg-indigo-500/25 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 py-1 rounded-lg text-[10px] font-bold bg-stone-500/15 hover:bg-amber-500/25 cursor-pointer"
                 >
                   <Play className="w-3 h-3" />
                   Preview
@@ -258,7 +321,7 @@ export function SettingsView({
       <section className="app-surface rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-[var(--accent-ink)] flex items-center justify-center">
               <Bell className="w-5 h-5" />
             </div>
             <div>
@@ -273,11 +336,11 @@ export function SettingsView({
 
           <button
             onClick={handleRequestPermission}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-500/15 hover:bg-slate-500/25 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-500/15 hover:bg-stone-500/25 cursor-pointer"
           >
             <ShieldCheck
               className={`w-4 h-4 ${
-                osPermGranted ? "text-emerald-400" : "text-amber-400"
+                osPermGranted ? "text-emerald-500" : "text-[var(--accent-ink)]"
               }`}
             />
             {osPermGranted === true
@@ -375,7 +438,7 @@ export function SettingsView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <section className="app-surface rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-[var(--accent-ink)] flex items-center justify-center">
               <Monitor className="w-4 h-4" />
             </div>
             <h3 className="text-base font-bold">Appearance</h3>
@@ -387,8 +450,8 @@ export function SettingsView({
                 onClick={() => patch({ theme: mode })}
                 className={`py-2.5 rounded-xl text-xs font-bold capitalize border transition cursor-pointer ${
                   draft.theme === mode
-                    ? "border-indigo-500 bg-indigo-500/15 text-indigo-400"
-                    : "border-transparent bg-slate-500/12 hover:bg-slate-500/20"
+                    ? "border-amber-500 bg-amber-500/15 text-[var(--accent-ink)]"
+                    : "border-transparent bg-stone-500/12 hover:bg-stone-500/20"
                 }`}
               >
                 {mode}
@@ -419,7 +482,7 @@ export function SettingsView({
                 {!cat.isDefault && (
                   <button
                     onClick={() => handleDeleteCategory(cat.id)}
-                    className="text-rose-400 hover:text-rose-300 cursor-pointer"
+                    className="text-rose-500 hover:text-rose-300 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -443,7 +506,7 @@ export function SettingsView({
                   type="button"
                   onClick={() => setNewCatColor(sw)}
                   className={`w-5 h-5 rounded-full cursor-pointer ${
-                    newCatColor === sw ? "ring-2 ring-white ring-offset-1 ring-offset-slate-900" : ""
+                    newCatColor === sw ? "ring-2 ring-white ring-offset-1 ring-offset-[#1c1915]" : ""
                   }`}
                   style={{ background: sw }}
                 />
@@ -451,7 +514,7 @@ export function SettingsView({
             </div>
             <button
               type="submit"
-              className="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+              className="p-2 rounded-xl btn-brand cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -463,7 +526,7 @@ export function SettingsView({
       <section className="app-surface rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
               <Database className="w-5 h-5" />
             </div>
             <div>
@@ -474,25 +537,65 @@ export function SettingsView({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".db,.sqlite,.sqlite3"
+              className="hidden"
+              onChange={handleImportSqlite}
+            />
             <button
               disabled={busy}
-              onClick={handleOptimize}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-500/15 hover:bg-slate-500/25 cursor-pointer"
+              onClick={handleExportSqlite}
+              className="btn-brand flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs cursor-pointer disabled:opacity-50"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Optimize DB
+              <Download className="w-3.5 h-3.5" />
+              Export SQL (.db)
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-50 transition"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              Import / Restore (.db)
             </button>
             <button
               disabled={busy}
               onClick={handleBackup}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-500/15 hover:bg-stone-500/25 cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
-              Backup JSON
+              Export JSON
+            </button>
+            <button
+              disabled={busy}
+              onClick={handleOptimize}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-500/15 hover:bg-stone-500/25 cursor-pointer disabled:opacity-50"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
+              Optimize DB
             </button>
           </div>
         </div>
+
+        <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+          Tip: Save your exported <strong>.db</strong> file to Google Drive, Gmail, or a USB drive — then click <strong>Import / Restore (.db)</strong> on any other computer to bring all your tasks, daily to-dos, and reports over. A safety backup is automatically saved before every restore.
+        </p>
+
+        {backupStatus && (
+          <div
+            role="status"
+            className={`rounded-xl px-4 py-3 text-xs font-semibold border break-all ${
+              backupStatus.kind === "ok"
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-500"
+                : "bg-rose-500/15 border-rose-500/40 text-rose-500"
+            }`}
+          >
+            {backupStatus.text}
+          </div>
+        )}
 
         {dbInfo && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -522,7 +625,7 @@ function ToggleRow({
   onChange: (val: boolean) => void;
 }) {
   return (
-    <label className="app-elevated flex items-center justify-between gap-3 p-3.5 rounded-xl cursor-pointer hover:border-indigo-500/35 transition">
+    <label className="app-elevated flex items-center justify-between gap-3 p-3.5 rounded-xl cursor-pointer hover:border-amber-500/45 transition">
       <div className="min-w-0">
         <p className="text-xs font-bold">{label}</p>
         <p className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
@@ -533,7 +636,7 @@ function ToggleRow({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 accent-indigo-600 shrink-0"
+        className="w-4 h-4 accent-amber-500 shrink-0"
       />
     </label>
   );

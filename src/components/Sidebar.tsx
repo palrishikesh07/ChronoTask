@@ -2,7 +2,6 @@ import {
   Bell,
   CalendarDays,
   CheckCircle2,
-  Clock,
   Crosshair,
   ListChecks,
   ListTodo,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import type { NavTab, TimerTickItem } from "../types";
 import { formatClock } from "../utils/format";
+import { BrandLogo } from "./BrandLogo";
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -73,18 +73,16 @@ export function Sidebar({
     >
       {/* Brand Header */}
       <div className="px-4 pt-5 pb-4 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
-          <Clock className="w-5 h-5 text-white" strokeWidth={2.4} />
-        </div>
+        <BrandLogo size={38} />
         <div className="min-w-0">
-          <h1 className="text-[15px] font-bold tracking-tight leading-tight">
+          <h1 className="text-[15px] font-extrabold tracking-tight leading-tight">
             ChronoTask
           </h1>
           <p
             className="text-[11px] truncate"
             style={{ color: "var(--text-muted)" }}
           >
-            SQLite · Offline-First
+            Daily Plan · Timer
           </p>
         </div>
       </div>
@@ -93,11 +91,11 @@ export function Sidebar({
       <div className="px-3 mb-4">
         <button
           onClick={onOpenCreate}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] transition shadow-md shadow-indigo-600/25 cursor-pointer"
+          className="btn-brand w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm cursor-pointer"
         >
-          <Plus className="w-4 h-4" strokeWidth={2.5} />
+          <Plus className="w-4 h-4" strokeWidth={2.8} />
           <span>New Task</span>
-          <kbd className="ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/15 text-indigo-100">
+          <kbd className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/12 text-[#18130c]">
             Ctrl+N
           </kbd>
         </button>
@@ -112,28 +110,28 @@ export function Sidebar({
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer border ${
                 active
-                  ? "bg-indigo-500/15 text-indigo-400"
-                  : "hover:bg-slate-500/10"
+                  ? "nav-active"
+                  : "border-transparent hover:bg-amber-500/8"
               }`}
               style={active ? undefined : { color: "var(--text-secondary)" }}
             >
               <Icon className="w-[18px] h-[18px] shrink-0" />
               <span className="truncate">{item.label}</span>
               {item.id === "todo" && remainingTodos > 0 && (
-                <span className="ml-auto px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/20 text-indigo-300 tabular-nums">
+                <span className="brand-chip ml-auto px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums">
                   {remainingTodos}
                 </span>
               )}
               {item.id === "alerts" && unreadAlerts > 0 && (
-                <span className="ml-auto px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white tabular-nums">
+                <span className="ml-auto px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-600 text-white tabular-nums">
                   {unreadAlerts > 99 ? "99+" : unreadAlerts}
                 </span>
               )}
               {item.id === "focus" && runningCount > 0 && (
-                <span className="ml-auto flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="ml-auto flex items-center gap-1 text-[11px] font-bold text-emerald-500">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   {runningCount}
                 </span>
               )}
@@ -161,41 +159,42 @@ export function Sidebar({
           <div
             className={`rounded-2xl p-3 border transition ${
               warnActive
-                ? "border-amber-500/40 bg-amber-500/10"
-                : "border-emerald-500/30 bg-emerald-500/8"
+                ? "border-amber-500/45 bg-amber-500/12"
+                : "border-emerald-500/35 bg-emerald-500/10"
             }`}
           >
             <div className="flex items-center justify-between gap-2 mb-1">
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
-                  warnActive ? "text-amber-400" : "text-emerald-400"
+                  warnActive ? "text-[var(--accent-ink)]" : "text-emerald-500"
                 }`}
+                style={{ color: warnActive ? "var(--accent-ink)" : "#10b981" }}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                    warnActive ? "bg-amber-400" : "bg-emerald-400"
+                    warnActive ? "bg-amber-500" : "bg-emerald-500"
                   }`}
                 />
                 {warnActive ? "Ending Soon" : "Active Timer"}
               </span>
               <button
                 onClick={() => onSelectTab("focus")}
-                className="text-[10px] font-medium hover:underline cursor-pointer"
+                className="text-[10px] font-semibold hover:underline cursor-pointer"
                 style={{ color: "var(--text-secondary)" }}
               >
                 Expand
               </button>
             </div>
-            <p className="text-xs font-semibold truncate mb-1.5">
+            <p className="text-xs font-bold truncate mb-1.5">
               {primaryTimer.title}
             </p>
-            <p className="text-xl font-bold tabular-nums tracking-tight mb-2">
+            <p className="text-xl font-extrabold tabular-nums tracking-tight mb-2">
               {formatClock(primaryTimer.remainingSeconds)}
             </p>
-            <div className="w-full h-1.5 rounded-full bg-slate-500/20 overflow-hidden mb-2.5">
+            <div className="w-full h-1.5 rounded-full bg-stone-500/20 overflow-hidden mb-2.5">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  warnActive ? "bg-amber-400" : "bg-emerald-400"
+                  warnActive ? "bg-amber-500" : "bg-emerald-500"
                 }`}
                 style={{ width: `${pct}%` }}
               />
@@ -203,14 +202,14 @@ export function Sidebar({
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => onPauseTimer(primaryTimer.id)}
-                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-500/18 hover:bg-stone-500/28 transition cursor-pointer"
               >
                 <Pause className="w-3.5 h-3.5" />
                 Pause
               </button>
               <button
                 onClick={() => onCompleteTimer(primaryTimer.id)}
-                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Done

@@ -181,7 +181,7 @@ export function TodayView({
             {!isToday && (
               <button
                 onClick={() => onChangeDay(todayLocalStr())}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 transition cursor-pointer"
+                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-[var(--accent-ink)] hover:bg-amber-500/25 transition cursor-pointer"
               >
                 Jump to Today
               </button>
@@ -196,13 +196,13 @@ export function TodayView({
           <div className="app-elevated flex items-center rounded-xl p-1 gap-0.5">
             <button
               onClick={() => onChangeDay(shiftDay(selectedDay, -1))}
-              className="p-1.5 rounded-lg hover:bg-slate-500/15 transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-stone-500/15 transition cursor-pointer"
               title="Previous day"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <div className="relative flex items-center px-2">
-              <Calendar className="w-3.5 h-3.5 mr-1.5 text-indigo-400" />
+              <Calendar className="w-3.5 h-3.5 mr-1.5 text-[var(--accent-ink)]" />
               <input
                 type="date"
                 value={selectedDay}
@@ -212,7 +212,7 @@ export function TodayView({
             </div>
             <button
               onClick={() => onChangeDay(shiftDay(selectedDay, 1))}
-              className="p-1.5 rounded-lg hover:bg-slate-500/15 transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-stone-500/15 transition cursor-pointer"
               title="Next day"
             >
               <ChevronRight className="w-4 h-4" />
@@ -221,7 +221,7 @@ export function TodayView({
 
           <button
             onClick={onOpenCreate}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] transition shadow-md shadow-indigo-600/25 cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold btn-brand active:scale-[0.98] transition shadow-md shadow-amber-500/25 cursor-pointer"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
             Add Task
@@ -239,14 +239,14 @@ export function TodayView({
             <span className="text-2xl font-extrabold tabular-nums">
               {stats.total}
             </span>
-            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+            <span className="text-xs font-semibold text-emerald-500 flex items-center gap-1">
               {stats.running > 0 ? (
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {stats.running} running
                 </>
               ) : stats.overdue > 0 ? (
-                <span className="text-rose-400">{stats.overdue} time up</span>
+                <span className="text-rose-500">{stats.overdue} time up</span>
               ) : (
                 "All idle"
               )}
@@ -259,19 +259,19 @@ export function TodayView({
             Completed
           </p>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-extrabold tabular-nums text-sky-400">
+            <span className="text-2xl font-extrabold tabular-nums text-emerald-500">
               {stats.completed}
               <span className="text-sm font-semibold ml-1" style={{ color: "var(--text-muted)" }}>
                 / {stats.total}
               </span>
             </span>
-            <span className="text-xs font-bold tabular-nums text-sky-400">
+            <span className="text-xs font-bold tabular-nums text-emerald-500">
               {stats.rate}%
             </span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-slate-500/15 mt-2.5 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-stone-500/15 mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-sky-400 transition-all duration-500"
+              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
               style={{ width: `${stats.rate}%` }}
             />
           </div>
@@ -285,7 +285,7 @@ export function TodayView({
             <span className="text-2xl font-extrabold tabular-nums">
               {formatDurationMinutes(stats.plannedMins)}
             </span>
-            <Clock className="w-4 h-4 text-indigo-400" />
+            <Clock className="w-4 h-4 text-[var(--accent-ink)]" />
           </div>
         </div>
 
@@ -294,10 +294,10 @@ export function TodayView({
             Focus Logged
           </p>
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-2xl font-extrabold tabular-nums text-emerald-400">
+            <span className="text-2xl font-extrabold tabular-nums text-emerald-500">
               {formatDurationSeconds(stats.loggedSecs)}
             </span>
-            <Flame className="w-4 h-4 text-amber-400" />
+            <Flame className="w-4 h-4 text-[var(--accent-ink)]" />
           </div>
         </div>
       </div>
@@ -306,19 +306,19 @@ export function TodayView({
       <div className="app-surface rounded-2xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <ListChecks className="w-4 h-4 text-indigo-400" />
+            <ListChecks className="w-4 h-4 text-[var(--accent-ink)]" />
             <h3 className="text-sm font-bold">
               {formatDayHeading(selectedDay)}&apos;s Whole-Day To-Do Schedule
             </h3>
             {todos.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 tabular-nums">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-[var(--accent-ink)] tabular-nums">
                 {todos.filter((t) => t.isCompleted).length}/{todos.length} done
               </span>
             )}
           </div>
           <button
             onClick={onOpenTodos}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-ink)] hover:text-[var(--accent-ink)] transition cursor-pointer"
           >
             {todos.length === 0 ? "Plan Whole Day" : "Manage All"}
             <ArrowRight className="w-3.5 h-3.5" />
@@ -354,7 +354,7 @@ export function TodayView({
                     className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer ${
                       td.isCompleted
                         ? "bg-emerald-500 text-white"
-                        : "border-2 border-slate-500/40 hover:border-emerald-400"
+                        : "border-2 border-stone-500/40 hover:border-emerald-400"
                     }`}
                   >
                     {td.isCompleted && <Check className="w-3 h-3" strokeWidth={3} />}
@@ -378,7 +378,7 @@ export function TodayView({
                   {!td.isCompleted && (
                     <button
                       onClick={() => onStartTimerFromTodo(td.id)}
-                      className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 shrink-0 cursor-pointer"
+                      className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 shrink-0 cursor-pointer"
                       title="Start countdown timer"
                     >
                       <Play className="w-3 h-3" />
@@ -409,7 +409,7 @@ export function TodayView({
                 ? "border-rose-500/45 bg-gradient-to-r from-rose-500/15 via-rose-500/8 to-transparent"
                 : isWarn
                 ? "border-amber-500/45 bg-gradient-to-r from-amber-500/15 via-amber-500/8 to-transparent"
-                : "border-emerald-500/35 bg-gradient-to-r from-emerald-500/12 via-indigo-500/8 to-transparent"
+                : "border-emerald-500/35 bg-gradient-to-r from-emerald-500/12 via-amber-500/8 to-transparent"
             }`}
           >
             <div className="min-w-0 flex-1">
@@ -417,10 +417,10 @@ export function TodayView({
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                     isOverdue
-                      ? "bg-rose-500/20 text-rose-400"
+                      ? "bg-rose-500/20 text-rose-500"
                       : isWarn
-                      ? "bg-amber-500/20 text-amber-400"
-                      : "bg-emerald-500/20 text-emerald-400"
+                      ? "bg-amber-500/20 text-[var(--accent-ink)]"
+                      : "bg-emerald-500/20 text-emerald-500"
                   }`}
                 >
                   <span
@@ -443,7 +443,7 @@ export function TodayView({
                 </span>
               </div>
               <h3 className="text-lg font-bold truncate">{featuredTask.title}</h3>
-              <div className="w-full max-w-md h-2 rounded-full bg-slate-500/20 mt-3 overflow-hidden">
+              <div className="w-full max-w-md h-2 rounded-full bg-stone-500/20 mt-3 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     isOverdue
@@ -473,7 +473,7 @@ export function TodayView({
                 {!isOverdue && (
                   <button
                     onClick={() => onPause(featuredTask.id)}
-                    className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-500/18 hover:bg-slate-500/28 transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-stone-500/18 hover:bg-stone-500/28 transition cursor-pointer"
                   >
                     <Pause className="w-4 h-4" />
                     Pause
@@ -481,13 +481,13 @@ export function TodayView({
                 )}
                 <button
                   onClick={() => onExtend(featuredTask.id, 10)}
-                  className="px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/18 text-indigo-300 hover:bg-indigo-500/28 transition cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl text-xs font-bold bg-amber-500/18 text-[var(--accent-ink)] hover:bg-amber-500/28 transition cursor-pointer"
                 >
                   +10m
                 </button>
                 <button
                   onClick={() => onOpenFocus(featuredTask.id)}
-                  className="p-2.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+                  className="p-2.5 rounded-xl bg-stone-500/15 hover:bg-stone-500/25 transition cursor-pointer"
                   title="Open Focus Mode"
                 >
                   <Crosshair className="w-4 h-4" />
@@ -517,15 +517,15 @@ export function TodayView({
                 onClick={() => setStatusFilter(f.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                   active
-                    ? "bg-indigo-600 text-white"
-                    : "bg-slate-500/12 hover:bg-slate-500/20"
+                    ? "bg-amber-400 text-[#18130c] font-bold"
+                    : "bg-stone-500/12 hover:bg-stone-500/20"
                 }`}
                 style={active ? undefined : { color: "var(--text-secondary)" }}
               >
                 <span>{f.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold tabular-nums ${
-                    active ? "bg-white/20 text-white" : "bg-slate-500/20"
+                    active ? "bg-white/20 text-white" : "bg-stone-500/20"
                   }`}
                 >
                   {count}
@@ -569,7 +569,7 @@ export function TodayView({
       {/* Task List */}
       {filteredTasks.length === 0 ? (
         <div className="app-surface rounded-3xl p-12 text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/12 text-indigo-400 flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/12 text-[var(--accent-ink)] flex items-center justify-center">
             <Clock className="w-7 h-7" />
           </div>
           <div>
@@ -587,7 +587,7 @@ export function TodayView({
           {mergedTasks.length === 0 ? (
             <button
               onClick={onOpenCreate}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition shadow-md shadow-indigo-600/25 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold btn-brand transition shadow-md shadow-amber-500/25 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Create Your First Task
@@ -599,7 +599,7 @@ export function TodayView({
                 setCategoryFilter("all");
                 setSearch("");
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-indigo-300 bg-indigo-500/15 hover:bg-indigo-500/25 transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-[var(--accent-ink)] bg-amber-500/15 hover:bg-amber-500/25 transition cursor-pointer"
             >
               Show All Tasks ({mergedTasks.length})
             </button>
@@ -610,7 +610,7 @@ export function TodayView({
           {filteredTasks.map((task) => {
             const pMeta = priorityMeta(task.priority);
             const sMeta = statusMeta(task.status);
-            const catColor = catColors[task.category] || "#6366f1";
+            const catColor = catColors[task.category] || "#f59e0b";
             const totalSecs = Math.max(1, task.durationMinutes * 60);
             const progress = Math.min(100, (task.elapsedSeconds / totalSecs) * 100);
             const isRunning = task.status === "running";
@@ -625,7 +625,7 @@ export function TodayView({
                     ? "border-emerald-500/40"
                     : isOverdue
                     ? "border-rose-500/40"
-                    : "hover:border-indigo-500/30"
+                    : "hover:border-amber-500/35"
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-3 min-w-0">
@@ -638,7 +638,7 @@ export function TodayView({
                     className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer ${
                       isDone
                         ? "bg-emerald-500 text-white"
-                        : "border-2 border-slate-500/40 hover:border-emerald-400"
+                        : "border-2 border-stone-500/40 hover:border-emerald-400"
                     }`}
                   >
                     {isDone && <CheckCircle2 className="w-4 h-4" />}
@@ -691,16 +691,16 @@ export function TodayView({
                         {formatDurationMinutes(task.durationMinutes)}
                       </span>
                       <span className="flex items-center gap-1 tabular-nums">
-                        <Bell className="w-3 h-3 text-amber-400" />
+                        <Bell className="w-3 h-3 text-[var(--accent-ink)]" />
                         {task.warnBeforeMinutes > 0
                           ? `${task.warnBeforeMinutes}m warning`
                           : "No pre-warn"}
                       </span>
                       <span className="flex items-center gap-1">
                         {task.soundEnabled ? (
-                          <Volume2 className="w-3 h-3 text-emerald-400" />
+                          <Volume2 className="w-3 h-3 text-emerald-500" />
                         ) : (
-                          <VolumeX className="w-3 h-3 text-slate-500" />
+                          <VolumeX className="w-3 h-3 text-stone-500" />
                         )}
                         {task.soundEnabled ? "Ring On" : "Muted"}
                       </span>
@@ -712,11 +712,11 @@ export function TodayView({
                     <p
                       className={`text-lg font-extrabold tabular-nums tracking-tight ${
                         isRunning
-                          ? "text-emerald-400"
+                          ? "text-emerald-500"
                           : isOverdue
-                          ? "text-rose-400"
+                          ? "text-rose-500"
                           : isDone
-                          ? "text-sky-400"
+                          ? "text-emerald-500"
                           : ""
                       }`}
                     >
@@ -736,7 +736,7 @@ export function TodayView({
                       isRunning ? (
                         <button
                           onClick={() => onPause(task.id)}
-                          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/18 text-amber-400 hover:bg-amber-500/28 transition cursor-pointer"
+                          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/18 text-[var(--accent-ink)] hover:bg-amber-500/28 transition cursor-pointer"
                           title="Pause timer"
                         >
                           <Pause className="w-3.5 h-3.5" />
@@ -745,7 +745,7 @@ export function TodayView({
                       ) : (
                         <button
                           onClick={() => onStart(task.id)}
-                          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/18 text-emerald-400 hover:bg-emerald-500/28 transition cursor-pointer"
+                          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/18 text-emerald-500 hover:bg-emerald-500/28 transition cursor-pointer"
                           title="Start / resume timer"
                         >
                           <Play className="w-3.5 h-3.5" />
@@ -757,7 +757,7 @@ export function TodayView({
                     {!isDone && (
                       <button
                         onClick={() => onExtend(task.id, 10)}
-                        className="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-indigo-500/12 text-indigo-400 hover:bg-indigo-500/22 transition cursor-pointer"
+                        className="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-amber-500/12 text-[var(--accent-ink)] hover:bg-amber-500/25 transition cursor-pointer"
                         title="Add 10 minutes"
                       >
                         +10m
@@ -766,7 +766,7 @@ export function TodayView({
 
                     <button
                       onClick={() => onOpenFocus(task.id)}
-                      className="p-2 rounded-xl bg-slate-500/12 hover:bg-slate-500/22 transition cursor-pointer"
+                      className="p-2 rounded-xl bg-stone-500/12 hover:bg-stone-500/22 transition cursor-pointer"
                       title="Focus mode"
                     >
                       <Crosshair className="w-3.5 h-3.5" />
@@ -774,7 +774,7 @@ export function TodayView({
 
                     <button
                       onClick={() => onEditTask(task)}
-                      className="p-2 rounded-xl bg-slate-500/12 hover:bg-slate-500/22 transition cursor-pointer"
+                      className="p-2 rounded-xl bg-stone-500/12 hover:bg-stone-500/22 transition cursor-pointer"
                       title="Edit task"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -782,7 +782,7 @@ export function TodayView({
 
                     <button
                       onClick={() => onReset(task.id)}
-                      className="p-2 rounded-xl bg-slate-500/12 hover:bg-slate-500/22 transition cursor-pointer"
+                      className="p-2 rounded-xl bg-stone-500/12 hover:bg-stone-500/22 transition cursor-pointer"
                       title="Reset timer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -790,7 +790,7 @@ export function TodayView({
 
                     <button
                       onClick={() => onDelete(task.id)}
-                      className="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/22 transition cursor-pointer"
+                      className="p-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/22 transition cursor-pointer"
                       title="Delete task"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -799,16 +799,16 @@ export function TodayView({
                 </div>
 
                 {/* Progress Bar */}
-                <div className="w-full h-1.5 rounded-full bg-slate-500/12 mt-3 overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-stone-500/12 mt-3 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       isDone
-                        ? "bg-sky-400"
+                        ? "bg-emerald-500"
                         : isOverdue
                         ? "bg-rose-500"
                         : isRunning
                         ? "bg-emerald-400"
-                        : "bg-indigo-500"
+                        : "bg-amber-500"
                     }`}
                     style={{ width: `${isDone ? 100 : progress}%` }}
                   />

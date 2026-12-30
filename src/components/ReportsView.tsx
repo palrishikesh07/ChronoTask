@@ -195,7 +195,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
           <button
             disabled={exporting}
             onClick={() => handleExport("csv")}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-500/15 hover:bg-stone-500/25 transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Export CSV
@@ -203,7 +203,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
           <button
             disabled={exporting}
             onClick={() => handleExport("json")}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-[var(--accent-ink)] hover:bg-amber-500/25 transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Export JSON
@@ -222,8 +222,8 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
                 onClick={() => setTab(t)}
                 className={`px-4 py-1.5 rounded-lg text-xs font-bold capitalize transition cursor-pointer ${
                   active
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "hover:bg-slate-500/15"
+                    ? "bg-amber-400 text-[#18130c] font-bold shadow-sm"
+                    : "hover:bg-stone-500/15"
                 }`}
                 style={active ? undefined : { color: "var(--text-secondary)" }}
               >
@@ -236,7 +236,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
         <div className="app-elevated flex items-center gap-1 p-1 rounded-xl">
           <button
             onClick={() => handleNavigate(-1)}
-            className="p-1.5 rounded-lg hover:bg-slate-500/15 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-stone-500/15 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -245,7 +245,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
           </span>
           <button
             onClick={() => handleNavigate(1)}
-            className="p-1.5 rounded-lg hover:bg-slate-500/15 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-stone-500/15 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -257,17 +257,17 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div className="app-surface rounded-2xl p-4">
             <p className="text-[11px] font-medium flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
               Completion Rate
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-emerald-400 mt-1.5">
+            <p className="text-2xl font-extrabold tabular-nums text-emerald-500 mt-1.5">
               {Math.round(kpi.completionRate)}%
             </p>
           </div>
 
           <div className="app-surface rounded-2xl p-4">
             <p className="text-[11px] font-medium flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-              <CheckCircle2 className="w-3.5 h-3.5 text-sky-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
               Tasks Done
             </p>
             <p className="text-2xl font-extrabold tabular-nums mt-1.5">
@@ -280,10 +280,10 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
 
           <div className="app-surface rounded-2xl p-4">
             <p className="text-[11px] font-medium flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-              <Clock className="w-3.5 h-3.5 text-indigo-400" />
+              <Clock className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
               Focus Logged
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-indigo-400 mt-1.5">
+            <p className="text-2xl font-extrabold tabular-nums text-[var(--accent-ink)] mt-1.5">
               {formatDurationSeconds(kpi.actualSecs)}
             </p>
             <p className="text-[10px] mt-0.5 tabular-nums" style={{ color: "var(--text-muted)" }}>
@@ -293,20 +293,20 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
 
           <div className="app-surface rounded-2xl p-4">
             <p className="text-[11px] font-medium flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-              <Award className="w-3.5 h-3.5 text-amber-400" />
+              <Award className="w-3.5 h-3.5 text-[var(--accent-ink)]" />
               {kpi.subMetricLabel}
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-amber-400 mt-1.5">
+            <p className="text-2xl font-extrabold tabular-nums text-[var(--accent-ink)] mt-1.5">
               {kpi.subMetricValue}
             </p>
           </div>
 
           <div className="app-surface rounded-2xl p-4">
             <p className="text-[11px] font-medium flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
-              <Flame className="w-3.5 h-3.5 text-rose-400" />
+              <Flame className="w-3.5 h-3.5 text-rose-500" />
               Day Streak
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-rose-400 mt-1.5">
+            <p className="text-2xl font-extrabold tabular-nums text-rose-500 mt-1.5">
               {kpi.streak}{" "}
               <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
                 days
@@ -339,19 +339,19 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailyTaskChartData} barGap={6}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                    <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                    <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                    <XAxis dataKey="name" tick={{ fill: "var(--chart-tick)", fontSize: 11 }} />
+                    <YAxis tick={{ fill: "var(--chart-tick)", fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        background: "#0f172a",
-                        border: "1px solid rgba(148,163,184,0.2)",
+                        background: "var(--chart-tooltip-bg)", color: "var(--chart-tooltip-text)",
+                        border: "1px solid var(--border-strong)",
                         borderRadius: "12px",
                         fontSize: "12px",
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: "12px" }} />
-                    <Bar dataKey="Planned" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Planned" fill="#f59e0b" radius={[6, 6, 0, 0]} />
                     <Bar dataKey="Logged" fill="#10b981" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -359,20 +359,20 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={periodChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                  <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                  <XAxis dataKey="name" tick={{ fill: "var(--chart-tick)", fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fill: "var(--chart-tick)", fontSize: 11 }} />
                   <Tooltip
                     contentStyle={{
-                      background: "#0f172a",
-                      border: "1px solid rgba(148,163,184,0.2)",
+                      background: "var(--chart-tooltip-bg)", color: "var(--chart-tooltip-text)",
+                      border: "1px solid var(--border-strong)",
                       borderRadius: "12px",
                       fontSize: "12px",
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: "12px" }} />
                   <Bar dataKey="Completed" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Pending" stackId="a" fill="#6366f1" />
+                  <Bar dataKey="Pending" stackId="a" fill="#a8a29e" />
                   <Bar dataKey="Overdue" stackId="a" fill="#f43f5e" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -410,8 +410,8 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
                   <Tooltip
                     formatter={(v: number) => [`${v} min`, "Time"]}
                     contentStyle={{
-                      background: "#0f172a",
-                      border: "1px solid rgba(148,163,184,0.2)",
+                      background: "var(--chart-tooltip-bg)", color: "var(--chart-tooltip-text)",
+                      border: "1px solid var(--border-strong)",
                       borderRadius: "12px",
                       fontSize: "12px",
                     }}
@@ -455,7 +455,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
               </p>
             </div>
             {(tab === "weekly" ? weeklyReport : monthlyReport)?.bestDay && (
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400">
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-500">
                 Best Day:{" "}
                 {(tab === "weekly" ? weeklyReport : monthlyReport)?.bestDay} (
                 {(tab === "weekly" ? weeklyReport : monthlyReport)?.bestDayCompleted}{" "}
@@ -469,17 +469,17 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
               <AreaChart data={periodChartData}>
                 <defs>
                   <linearGradient id="focusGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.45} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                <XAxis dataKey="name" tick={{ fill: "var(--chart-tick)", fontSize: 11 }} />
+                <YAxis tick={{ fill: "var(--chart-tick)", fontSize: 11 }} />
                 <Tooltip
                   contentStyle={{
-                    background: "#0f172a",
-                    border: "1px solid rgba(148,163,184,0.2)",
+                    background: "var(--chart-tooltip-bg)", color: "var(--chart-tooltip-text)",
+                    border: "1px solid var(--border-strong)",
                     borderRadius: "12px",
                     fontSize: "12px",
                   }}
@@ -487,7 +487,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
                 <Area
                   type="monotone"
                   dataKey="Minutes"
-                  stroke="#6366f1"
+                  stroke="#f59e0b"
                   strokeWidth={2.5}
                   fill="url(#focusGrad)"
                 />
@@ -543,7 +543,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
               ).map((t) => (
                 <tr
                   key={t.id}
-                  className="border-b last:border-b-0 hover:bg-slate-500/5"
+                  className="border-b last:border-b-0 hover:bg-stone-500/5"
                   style={{ borderColor: "var(--border-subtle)" }}
                 >
                   <td className="py-3 px-5 font-semibold">{t.title}</td>
@@ -555,7 +555,7 @@ export function ReportsView({ refreshToken, onNotify }: ReportsViewProps) {
                   <td className="py-3 px-3 text-right tabular-nums">
                     {formatDurationMinutes(t.durationMinutes)}
                   </td>
-                  <td className="py-3 px-5 text-right tabular-nums font-semibold text-emerald-400">
+                  <td className="py-3 px-5 text-right tabular-nums font-semibold text-emerald-500">
                     {formatDurationSeconds(t.elapsedSeconds)}
                   </td>
                 </tr>
